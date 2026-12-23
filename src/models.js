@@ -1,0 +1,34 @@
+// Prices are USD per 1M tokens, checked 2026-12-23. See PRICING_SOURCES.md.
+// tier: 3=frontier, 2=good, 1=small/cheap. cacheRead = USD/1M cached input tokens.
+export const PROVIDERS = [
+ {id:'openai',name:'OpenAI',source:'https://openai.com/api/pricing/',models:[
+  {id:'gpt-5',name:'GPT-5',level:'flagship',tier:3,input:1.25,output:10,cacheRead:0.125,batchDiscount:0.5},
+  {id:'gpt-5-mini',name:'GPT-5 mini',level:'mid',tier:2,input:0.25,output:2,cacheRead:0.025,batchDiscount:0.5},
+  {id:'gpt-5-nano',name:'GPT-5 nano',level:'small',tier:1,input:0.05,output:0.4,cacheRead:0.005,batchDiscount:0.5}]},
+ {id:'anthropic',name:'Anthropic',source:'https://www.anthropic.com/pricing',models:[
+  {id:'claude-opus-4-5',name:'Claude Opus 4.5',level:'flagship',tier:3,input:5,output:25,cacheRead:0.5,batchDiscount:0.5},
+  {id:'claude-sonnet-4-5',name:'Claude Sonnet 4.5',level:'mid',tier:2,input:3,output:15,cacheRead:0.3,batchDiscount:0.5},
+  {id:'claude-haiku-4-5',name:'Claude Haiku 4.5',level:'small',tier:1,input:1,output:5,cacheRead:0.1,batchDiscount:0.5}]},
+ {id:'google',name:'Google (Gemini)',source:'https://ai.google.dev/gemini-api/docs/pricing',models:[
+  {id:'gemini-3-pro',name:'Gemini 3 Pro',level:'flagship',tier:3,input:2,output:12,cacheRead:0.2,batchDiscount:0.5},
+  {id:'gemini-3-flash',name:'Gemini 3 Flash',level:'mid',tier:2,input:0.5,output:3,cacheRead:0.05,batchDiscount:0.5},
+  {id:'gemini-2-5-flash-lite',name:'Gemini 2.5 Flash-Lite',level:'small',tier:1,input:0.1,output:0.4,cacheRead:0.01,batchDiscount:0.5}]},
+ {id:'mistral',name:'Mistral',source:'https://mistral.ai/pricing',models:[
+  {id:'mistral-large',name:'Mistral Large',level:'flagship',tier:3,input:2,output:6,cacheRead:0.2,batchDiscount:0.5},
+  {id:'mistral-medium',name:'Mistral Medium',level:'mid',tier:2,input:0.4,output:2,cacheRead:0.04,batchDiscount:0.5},
+  {id:'mistral-small',name:'Mistral Small',level:'small',tier:1,input:0.1,output:0.3,cacheRead:0.01,batchDiscount:0.5}]},
+ {id:'deepseek',name:'DeepSeek',source:'https://api-docs.deepseek.com/quick_start/pricing',models:[
+  {id:'deepseek-reasoner',name:'DeepSeek Reasoner (R1)',level:'flagship',tier:3,input:0.55,output:2.19,cacheRead:0.14,batchDiscount:0},
+  {id:'deepseek-chat',name:'DeepSeek Chat (V3)',level:'mid',tier:2,input:0.27,output:1.1,cacheRead:0.07,batchDiscount:0},
+  {id:'deepseek-chat-offpeak',name:'DeepSeek Chat (off-peak)',level:'small',tier:1,input:0.135,output:0.55,cacheRead:0.035,batchDiscount:0}]},
+ {id:'groq',name:'Groq (open-weight Llama)',source:'https://groq.com/pricing/',models:[
+  {id:'llama-4-maverick',name:'Llama 4 Maverick (Groq)',level:'flagship',tier:3,input:0.2,output:0.6,cacheRead:0.2,batchDiscount:0.5},
+  {id:'llama-3-3-70b',name:'Llama 3.3 70B (Groq)',level:'mid',tier:2,input:0.59,output:0.79,cacheRead:0.59,batchDiscount:0.5},
+  {id:'llama-3-1-8b',name:'Llama 3.1 8B (Groq)',level:'small',tier:1,input:0.05,output:0.08,cacheRead:0.05,batchDiscount:0.5}]},
+];
+export const ALL_MODELS = PROVIDERS.flatMap(p=>p.models.map(m=>({...m,provider:p.id,providerName:p.name,source:p.source})));
+export const modelById = id => ALL_MODELS.find(m=>m.id===id);
+export const TASKS = ['chat','classification','summarisation','code','rag','agentic'];
+// Minimum tier a task normally needs; quality requirement can raise it. See MODEL_TIERS.md.
+export const TASK_MIN_TIER = {chat:1,classification:1,summarisation:1,code:2,rag:2,agentic:3};
+export const QUALITY_MIN_TIER = {frontier:3,good:2,cheapest:1};
