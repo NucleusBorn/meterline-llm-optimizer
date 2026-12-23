@@ -1,0 +1,1 @@
+{"name":"meterline-llm-optimizer","private":true,"scripts":{"lint":"node --check server.js && node --check app.js && node --check src/engine.js && node --check src/parser.js && node --check src/models.js","start":"node server.js","test":"node --test","typecheck":"node --check src/engine.js"},"type":"module","version":"0.1.0"}

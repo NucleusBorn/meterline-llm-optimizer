@@ -1,0 +1,67 @@
+import {PROVIDERS,ALL_MODELS,TASKS} from './src/models.js';
+import {analyze,sharePayload} from './src/engine.js';
+import {parseWorkload,validateWorkload} from './src/parser.js';
+const $=s=>document.querySelector(s), money=v=>'$'+v.toLocaleString(undefined,{maximumFractionDigits:2});
+let lines=JSON.parse(localStorage.getItem('meterline-lines')||'null')||
+ [{modelId:'claude-sonnet-4-5',requests:500000,inputTokens:2000,outputTokens:500,task:'chat',quality:'good',repeatedPrefixShare:.6,delayableShare:.3,easyShare:.4}];
+const opts=(vals,cur)=>vals.map(v=>`<option ${v===cur?'selected':''}>${v}</option>`).join('');
+function render(){
+ $('#lines').innerHTML=lines.map((l,i)=>`<div class="line"><div class="grid">
+ <label>Model<select data-i="${i}" data-k="modelId">${PROVIDERS.map(p=>`<optgroup label="${p.name}">${p.models.map(m=>`<option value="${m.id}" ${m.id===l.modelId?'selected':''}>${m.name} (${m.level})</option>`).join('')}</optgroup>`).join('')}</select></label>
+ <label>Requests/month<input type="number" min="0" data-i="${i}" data-k="requests" value="${l.requests}"></label>
+ <label>Avg input tokens<input type="number" min="0" data-i="${i}" data-k="inputTokens" value="${l.inputTokens}"></label>
+ <label>Avg output tokens<input type="number" min="0" data-i="${i}" data-k="outputTokens" value="${l.outputTokens}"></label>
+ <label>Task<select data-i="${i}" data-k="task">${opts(TASKS,l.task)}</select></label>
+ <label>Quality<select data-i="${i}" data-k="quality">${opts(['frontier','good','cheapest'],l.quality)}</select></label>
+ <label>Repeated prefix %<input type="number" min="0" max="100" data-i="${i}" data-k="repeatedPrefixShare" data-pct="1" value="${l.repeatedPrefixShare*100}"></label>
+ <label>Can wait 24h %<input type="number" min="0" max="100" data-i="${i}" data-k="delayableShare" data-pct="1" value="${l.delayableShare*100}"></label>
+ <label>Easy requests %<input type="number" min="0" max="100" data-i="${i}" data-k="easyShare" data-pct="1" value="${l.easyShare*100}"></label>
+ </div><button data-remove="${i}">Remove line</button></div>`).join('');
+ document.querySelectorAll('[data-k]').forEach(el=>el.oninput=()=>{
+   const v=el.dataset.pct?Number(el.value)/100:(el.type==='number'?Number(el.value):el.value);
+   lines[el.dataset.i][el.dataset.k]=v; localStorage.setItem('meterline-lines',JSON.stringify(lines));});
+ document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{lines.splice(b.dataset.remove,1);render();});
+}
+$('#add').onclick=()=>{lines.push({...lines[0]});render();};
+$('#parse').onclick=async()=>{
+  const text=$('#intake').value; let data;
+  try{const r=await fetch('/api/intake',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text})});
+    data=await r.json(); if(!r.ok) throw new Error(data.error);
+  }catch{ data={...parseWorkload(text),notice:'Parsed locally — review inferred fields.'}; }
+  if(!validateWorkload(data).ok){$('#notice').textContent='Could not parse that — please use the manual form.';return;}
+  lines=data.lines; localStorage.setItem('meterline-lines',JSON.stringify(lines)); render();
+  $('#notice').textContent=(data.notice||'Parsed.')+(data.inferred?.length?` Inferred: ${data.inferred.join(', ')} — please check.`:'');
+};
+let lastReport=null;
+$('#calc').onclick=()=>{
+  const r=analyze(lines,{committed:$('#committed').checked}); lastReport=r;
+  const share=location.origin+location.pathname+'?r='+btoa(JSON.stringify(sharePayload(r))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+  const max=Math.max(1,...Object.values(r.levers));
+  $('#results').hidden=false; $('#lead').hidden=false;
+  $('#results').innerHTML=`<h2>Results</h2>
+   <p>Current <span class="big">${money(r.current)}/mo</span> → Optimised <span class="big">${money(r.optimised)}/mo</span></p>
+   <p><strong>Annual savings: ${money(r.annualSavings)}</strong></p>
+   ${r.verdict==='high'?'<p><strong>Saving over $1,000/mo — talk to Meterline to lock this in.</strong></p>':''}
+   ${r.verdict==='efficient'?'<p>Honestly, you are already efficient — savings under $50/mo. Sign up for price-drop alerts instead.</p>':''}
+   ${r.rows.map(row=>`<p>${row.currentModel} ${money(row.currentCost)} → ${row.recommendedModel} ${money(row.optimisedCost)} — saves ${money(row.savings)}. ${row.reason}<br>
+     Top 3: ${row.top3.map(m=>`${m.name} ${money(m.cost)} (tier ${m.tier}, ${m.tradeoff})`).join(' · ')}</p>`).join('')}
+   <h3>Savings by lever</h3>${Object.entries(r.levers).map(([k,v])=>`<div class="barRow"><span>${k}</span><div class="bar" style="width:${v/max*100}%"></div><span>${money(v)}</span></div>`).join('')}
+   <p>Levers apply in order downgrade → caching → batch → routing → committed, each on the remaining cost, so nothing is double-counted.</p>
+   <label>Shareable report URL (no email/company)<input readonly value="${share}"></label>`;
+  $('#results').scrollIntoView();
+};
+$('#leadForm').onsubmit=async e=>{e.preventDefault();
+  const body=Object.fromEntries(new FormData(e.target)); body.report=lastReport?sharePayload(lastReport):null;
+  localStorage.setItem('meterline-lead',JSON.stringify(body));
+  try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    $('#leadMsg').textContent=r.ok?'Saved — report link queued to your email.':'Saved locally; server rejected it, check email.';
+  }catch{$('#leadMsg').textContent='Saved locally (backend unreachable in static preview).';}
+};
+// Shared report view
+const shared=new URLSearchParams(location.search).get('r');
+if(shared){try{const d=JSON.parse(atob(shared.replaceAll('-','+').replaceAll('_','/')));
+  $('#results').hidden=false;
+  $('#results').innerHTML=`<h2>Shared report</h2><p>Current ${money(d.current)}/mo → Optimised ${money(d.optimised)}/mo, saving ${money(d.savings)}/mo.</p>`+
+   d.rows.map(r=>`<p>${r.from} → ${r.to}: ${money(r.currentCost)} → ${money(r.optimisedCost)}</p>`).join('');
+}catch{}}
+render();

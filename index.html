@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meterline — LLM Cost Optimizer</title>
+<meta name="description" content="See what your LLM workload should cost. Free, no login.">
+<meta property="og:title" content="Meterline LLM Cost Optimizer">
+<meta property="og:description" content="Instant cost and savings breakdown for your LLM workload.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css"></head><body>
+<header><strong>Meterline</strong><span>LLM Cost Optimizer — free, no login</span></header>
+<main>
+<h1>What should your LLM bill actually be?</h1>
+<section aria-label="Plain English intake"><h2>Describe your workload</h2>
+<textarea id="intake" maxlength="2000" rows="3" placeholder="e.g. 500k requests a month on Claude Sonnet for chat, 2000 input tokens, 500 output tokens, 60% repeated prefix, 30% can wait for batch"></textarea>
+<button id="parse">Parse into form</button><p id="notice" role="status"></p></section>
+<section aria-label="Workload"><h2>Workload lines</h2><div id="lines"></div>
+<button id="add">+ Add line</button>
+<label><input type="checkbox" id="committed"> Include committed-capacity estimate (flat 20% off list, stated assumption)</label>
+<button id="calc" class="primary">Calculate savings</button></section>
+<section id="results" aria-label="Results" hidden></section>
+<section id="lead" hidden><h2>Save this report</h2>
+<form id="leadForm"><label>Email <input type="email" name="email" required></label>
+<label>Company (optional) <input name="company"></label>
+<label>Role <input name="role"></label>
+<label>Monthly LLM spend <select name="spendBand"><option>&lt;$100</option><option>$100–1k</option><option>$1k–10k</option><option>$10k+</option></select></label>
+<button class="primary">Email my report</button></form><p id="leadMsg" role="status"></p></section>
+</main><footer>Prices checked 2026-12-23 — see PRICING_SOURCES.md. Estimates, not quotes.</footer>
+<script type="module" src="app.js"></script></body></html>
