@@ -10,18 +10,18 @@ Assignment received 2026-12-21, replied "Sure, I will submit" 2026-12-22, build 
 **Tomorrow:** Deploy live URL, screenshots, Lighthouse check, start customer conversations.
 
 ## Day 2 — 2026-12-24
-**Hours worked:** 0
-**Shipped today:** TODO — fill in honestly at end of day.
-**Learned:** TODO
-**Stuck on:** TODO
-**Tomorrow:** TODO
+**Hours worked:** not logged
+**Shipped today:** Uploaded the cost-engine tests, API handlers, CI workflow and .gitignore to the public repo (commit day 2 of 5). Sent customer-conversation outreach to 18 real LLM API users (13 emails, 5 Instagram DMs), asking for replies by 26 Dec.
+**Learned:** Reaching people who actually pay for LLM APIs is the hard part of this assignment, not finding people who use AI tools.
+**Stuck on:** No outreach replies yet by the evening check; live deployment and demo video still pending.
+**Tomorrow:** Widen outreach if replies are thin, keep the commit streak going, deploy live.
 
 ## Day 3 — 2026-12-25
-**Hours worked:** 0
-**Shipped today:** TODO — fill in honestly at end of day.
-**Learned:** TODO
-**Stuck on:** TODO
-**Tomorrow:** TODO
+**Hours worked:** not logged (travelling Ranchi to Patna today)
+**Shipped today:** Widened outreach to 30 people contacted in total, including solo founders on X after a respondent suggested that route. Logged the first real reply in CUSTOMER_CONVERSATIONS.md.
+**Learned:** Some indie builders pay nothing out of pocket because startup-program credits cover their LLM bill, and at small scale the underlying cost can be only a few dollars per user per month — so a cost optimizer has to be honest about when there is nothing worth optimizing.
+**Stuck on:** Still need 3 conversations with people who actually pay for LLM APIs; replies are due by 26 Dec. Live deployment and demo video still pending.
+**Tomorrow:** Follow up replies, deploy live URL, record demo.
 
 ## Day 4 — 2026-12-26
 **Hours worked:** 0
