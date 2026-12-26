@@ -1,6 +1,6 @@
 import {PROVIDERS,ALL_MODELS,TASKS} from './src/models.js';
 import {analyze,sharePayload} from './src/engine.js';
-import {parseWorkload,validateWorkload,detectModel} from './src/parser.js';
+import {parseWorkload,validateWorkload,detectModel,detectUnknownModel} from './src/parser.js';
 const $=s=>document.querySelector(s), money=v=>'$'+v.toLocaleString(undefined,{maximumFractionDigits:2});
 let lines=JSON.parse(localStorage.getItem('meterline-lines')||'null')||
  [{modelId:'claude-sonnet-4-5',requests:500000,inputTokens:2000,outputTokens:500,task:'chat',quality:'good',repeatedPrefixShare:.6,delayableShare:.3,easyShare:.4}];
@@ -29,9 +29,9 @@ $('#parse').onclick=async()=>{
     data=await r.json(); if(!r.ok) throw new Error(data.error);
   }catch{ data={...parseWorkload(text),notice:'Parsed locally — review inferred fields.'}; }
   if(!validateWorkload(data).ok){$('#notice').textContent='Could not parse that — please use the manual form.';return;}
-  const det=detectModel(text);
+  const det=detectModel(text); const unk=!det?detectUnknownModel(text):null;
   lines=data.lines; localStorage.setItem('meterline-lines',JSON.stringify(lines)); render();
-  $('#notice').textContent=(det?`🤖 Detected model: ${det.name} (${det.providerName}). Hit Calculate and I'll search all providers for the best optimised alternative. `:'')+(data.notice||'Parsed.')+(data.inferred?.length?` Inferred: ${data.inferred.join(', ')} — please check.`:'');
+  $('#notice').textContent=(unk?`🤖 Detected new model: ${unk.name} (tier ${unk.tier}, est. $${unk.estimatedInput}/$${unk.estimatedOutput} per 1M). ${unk.note} Calculate to see best optimised alternative. `:det?`🤖 Detected model: ${det.name} (${det.providerName}). Hit Calculate and I'll search all providers for the best optimised alternative. `:'')+(data.notice||'Parsed.')+(data.inferred?.length?` Inferred: ${data.inferred.join(', ')} — please check.`:'');
 };
 let lastReport=null;
 $('#calc').onclick=()=>{
