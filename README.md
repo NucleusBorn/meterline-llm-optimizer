@@ -2,7 +2,7 @@
 
 A free, no-login web app that shows a team what its LLM workload should cost: describe the workload in plain English or fill the form, get an instant current-vs-optimised breakdown, then optionally save/share the report. Built for Meterline as a useful tool and lead-generation asset.
 
-**Live URL:** TODO after deploy (Vercel/Netlify/Cloudflare Pages). Local: see Quick start.
+**Live URL:** https://meterline-llm-optimizer.vercel.app/
 
 ## Screenshots / demo
 TODO: add 3+ screenshots (intake, results, share view) and 60–90s demo video link before submission.
