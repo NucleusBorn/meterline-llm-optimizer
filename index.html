@@ -5,13 +5,13 @@
 <meta property="og:title" content="Meterline LLM Cost Optimizer">
 <meta property="og:description" content="Instant cost and savings breakdown for your LLM workload.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="styles.css"></head><body>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📉</text></svg>"><meta property="og:image" content="https://meterline-llm-optimizer.vercel.app/og.svg"><link rel="stylesheet" href="styles.css"></head><body>
 <header><strong>Meterline</strong><span>LLM Cost Optimizer — free, no login</span></header>
 <main>
-<h1>What should your LLM bill actually be?</h1>
+<h1>What should your LLM bill actually be?</h1><p><span class="badge">🤖 Detects any model — even latest/unknown</span><span class="badge">6 providers compared</span><span class="badge">Deterministic math, tested</span><span class="badge">Free, no login</span></p>
 <section aria-label="Plain English intake"><h2>Describe your workload</h2>
-<textarea id="intake" maxlength="2000" rows="3" placeholder="e.g. 500k requests a month on Claude Sonnet for chat, 2000 input tokens, 500 output tokens, 60% repeated prefix, 30% can wait for batch"></textarea>
-<button id="parse">Parse into form</button><p id="notice" role="status"></p></section>
+<textarea id="intake" maxlength="2000" rows="3" placeholder="Tell us your model — any model, even the latest: e.g. 500k requests a month on Claude Sonnet for chat, 2000 input tokens, 500 output tokens, 60% repeated prefix, 30% can wait for batch"></textarea>
+<button id="parse">Parse into form</button> <button id="sample">Try sample report</button><p id="notice" role="status"></p></section>
 <section aria-label="Workload"><h2>Workload lines</h2><div id="lines"></div>
 <button id="add">+ Add line</button>
 <label><input type="checkbox" id="committed"> Include committed-capacity estimate (flat 20% off list, stated assumption)</label>

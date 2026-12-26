@@ -1,8 +1,8 @@
 import {PROVIDERS,ALL_MODELS,TASKS} from './src/models.js';
 import {analyze,sharePayload} from './src/engine.js';
 import {parseWorkload,validateWorkload,detectModel,detectUnknownModel} from './src/parser.js';
-const $=s=>document.querySelector(s), money=v=>'$'+v.toLocaleString(undefined,{maximumFractionDigits:2});
-let lines=JSON.parse(localStorage.getItem('meterline-lines')||'null')||
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), money=v=>'$'+v.toLocaleString(undefined,{maximumFractionDigits:2});
+let lines; try{lines=JSON.parse(localStorage.getItem('meterline-lines')||'null')}catch{lines=null} lines=lines?.length?lines:
  [{modelId:'claude-sonnet-4-5',requests:500000,inputTokens:2000,outputTokens:500,task:'chat',quality:'good',repeatedPrefixShare:.6,delayableShare:.3,easyShare:.4}];
 const opts=(vals,cur)=>vals.map(v=>`<option ${v===cur?'selected':''}>${v}</option>`).join('');
 function render(){
@@ -22,7 +22,7 @@ function render(){
    lines[el.dataset.i][el.dataset.k]=v; localStorage.setItem('meterline-lines',JSON.stringify(lines));});
  document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{lines.splice(b.dataset.remove,1);render();});
 }
-$('#add').onclick=()=>{lines.push({...lines[0]});render();};
+$('#add').onclick=()=>{lines.push(lines[0]?{...lines[0]}:{modelId:'claude-sonnet-4-5',requests:100000,inputTokens:2000,outputTokens:500,task:'chat',quality:'good',repeatedPrefixShare:0,delayableShare:0,easyShare:0});render();};
 $('#parse').onclick=async()=>{
   const text=$('#intake').value; let data;
   try{const r=await fetch('/api/intake',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text})});
@@ -31,7 +31,7 @@ $('#parse').onclick=async()=>{
   if(!validateWorkload(data).ok){$('#notice').textContent='Could not parse that — please use the manual form.';return;}
   const det=detectModel(text); const unk=!det?detectUnknownModel(text):null;
   lines=data.lines; localStorage.setItem('meterline-lines',JSON.stringify(lines)); render();
-  $('#notice').textContent=(unk?`🤖 Detected new model: ${unk.name} (tier ${unk.tier}, est. $${unk.estimatedInput}/$${unk.estimatedOutput} per 1M). ${unk.note} Calculate to see best optimised alternative. `:det?`🤖 Detected model: ${det.name} (${det.providerName}). Hit Calculate and I'll search all providers for the best optimised alternative. `:'')+(data.notice||'Parsed.')+(data.inferred?.length?` Inferred: ${data.inferred.join(', ')} — please check.`:'');
+  $('#notice').textContent=(unk?`🤖 Detected new model: ${unk.name} (tier ${unk.tier}, est. $${unk.estimatedInput}/$${unk.estimatedOutput} per 1M). ${unk.note} Detection only: calculation uses closest catalog model — check the form, then Calculate for best optimised alternative. `:det?`🤖 Detected model: ${det.name} (${det.providerName}). Hit Calculate and I'll search all providers for the best optimised alternative. `:'')+(data.notice||'Parsed.')+(data.inferred?.length?` Inferred: ${data.inferred.join(', ')} — please check.`:'');
 };
 let lastReport=null;
 $('#calc').onclick=()=>{
@@ -46,7 +46,7 @@ $('#calc').onclick=()=>{
    ${r.verdict==='efficient'?'<p>Honestly, you are already efficient — savings under $50/mo. Sign up for price-drop alerts instead.</p>':''}
    ${r.rows.map(row=>`<p>${row.currentModel} ${money(row.currentCost)} → ${row.recommendedModel} ${money(row.optimisedCost)} — saves ${money(row.savings)}. ${row.reason}<br>
      Top 3: ${row.top3.map(m=>`${m.name} ${money(m.cost)} (tier ${m.tier}, ${m.tradeoff})`).join(' · ')}</p>`).join('')}
-   <h3>Savings by lever</h3>${Object.entries(r.levers).map(([k,v])=>`<div class="barRow"><span>${k}</span><div class="bar" style="width:${v/max*100}%"></div><span>${money(v)}</span></div>`).join('')}
+   <h3>Savings by lever</h3>${Object.entries(r.levers).map(([k,v])=>`<div class="barRow"><span>${k}</span><div class="bar" style="width:${Math.max(0,v/max*100)}%"></div><span>${money(v)}</span></div>`).join('')}
    <p>Levers apply in order downgrade → caching → batch → routing → committed, each on the remaining cost, so nothing is double-counted.</p>
    <label>Shareable report URL (no email/company)<input readonly value="${share}"></label>`;
   $('#results').scrollIntoView();
@@ -55,7 +55,7 @@ $('#leadForm').onsubmit=async e=>{e.preventDefault();
   const body=Object.fromEntries(new FormData(e.target)); body.report=lastReport?sharePayload(lastReport):null;
   localStorage.setItem('meterline-lead',JSON.stringify(body));
   try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
-    $('#leadMsg').textContent=r.ok?'Saved — report link queued to your email.':'Saved locally; server rejected it, check email.';
+    $('#leadMsg').textContent=r.ok?'Saved — report recorded (email delivery not enabled in this demo).':'Saved locally; server rejected it, check email.';
   }catch{$('#leadMsg').textContent='Saved locally (backend unreachable in static preview).';}
 };
 // Shared report view
@@ -63,6 +63,8 @@ const shared=new URLSearchParams(location.search).get('r');
 if(shared){try{const d=JSON.parse(atob(shared.replaceAll('-','+').replaceAll('_','/')));
   $('#results').hidden=false;
   $('#results').innerHTML=`<h2>Shared report</h2><p>Current ${money(d.current)}/mo → Optimised ${money(d.optimised)}/mo, saving ${money(d.savings)}/mo.</p>`+
-   d.rows.map(r=>`<p>${r.from} → ${r.to}: ${money(r.currentCost)} → ${money(r.optimisedCost)}</p>`).join('');
+   d.rows.map(r=>`<p>${esc(r.from)} → ${esc(r.to)}: ${money(r.currentCost)} → ${money(r.optimisedCost)}</p>`).join('');
 }catch{}}
 render();
+
+$('#sample').onclick=()=>{$('#intake').value='500k requests a month on Claude Sonnet for chat, 2000 input tokens, 500 output tokens, 60% repeated prefix, 30% can wait for batch, 40% easy';$('#parse').click();setTimeout(()=>$('#calc').click(),600);};

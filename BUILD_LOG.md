@@ -25,14 +25,19 @@ Assignment received 2026-12-21, replied "Sure, I will submit" 2026-12-22, build 
 
 ## Day 4 — 2026-12-26
 **Hours worked:** 0
-**Shipped today:** TODO — fill in honestly at end of day.
-**Learned:** TODO
-**Stuck on:** TODO
-**Tomorrow:** TODO
+**Shipped today:** No commit on 26 Dec (honest miss — deployment prep done locally, upload awaited approval).
+**Learned:** Approval-gated uploads can cost a commit day; deploy earlier.
+**Stuck on:** Customer conversation replies.
+**Tomorrow:** Deploy, detector, submit.
 
 ## Day 5 — 2026-12-27
 **Hours worked:** 0
-**Shipped today:** TODO — submission day, deadline 23:59 IST.
-**Learned:** TODO
-**Stuck on:** TODO
+**Shipped today:** Deployed live on Vercel, model detector added, final submission.
+**Learned:** Approval-gated uploads can cost a commit day; deploy earlier.
+**Stuck on:** Customer conversation replies.
 **Tomorrow:** Submit Google Form.
+
+## 2026-12-27 — submission day
+**Shipped:** Live deployment on Vercel (https://meterline-llm-optimizer.vercel.app/), AI model detector (known aliases + unknown/latest models with tier inference and estimated pricing, clearly labelled), interface polish, README live URL.
+**Learned:** Render free plan required a card; Vercel Hobby deployed the vanilla app + serverless API with no card. Unknown-model handling must label estimates, never present them as fetched prices.
+**Stuck on:** Customer conversations — outreach to 30 people, replies from Saurav (non-paying, credits) and Aditya (agreed, answers pending). No invented conversations.
