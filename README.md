@@ -20,14 +20,19 @@ npm test          # build + tests, node:test
 npm start         # http://localhost:3000
 ```
 Deploy: Vercel serves the static files + `api/intake.js`/`api/lead.js` serverless functions as-is (compiled JS is committed; API TypeScript source lives in `src/api/` because Vercel treats any `api/*.ts` as a function and it conflicts with the compiled `api/*.js` of the same name — `npm run build` copies the compiled files into `api/`); or any static host plus `server.js` locally. TypeScript (`.ts`) is the source of truth — edit that, run `npm run build`, commit both.
-### Backend activation (optional, 5 minutes)
-The tool works with **no backend setup**: results, share links and parser intake need no keys. Backend keys only turn on saving leads and emailing the report. Pick **one** storage option:
-1. **Easiest — webhook:** set `LEAD_WEBHOOK_URL` in Vercel → Project → Settings → Environment Variables to any endpoint that accepts a JSON POST (e.g. a form/webhook service). Redeploy. Leads are POSTed there.
-2. **Supabase:** create a free Supabase project, run this SQL once in its SQL editor, then set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in Vercel and redeploy:
-   `create table leads (id bigint generated always as identity primary key, email text not null, company text, role text, spend_band text, report jsonb, created_at timestamptz default now());`
-3. **Email (optional, either option):** set `RESEND_API_KEY` (and optionally `LEAD_FROM_EMAIL`) in Vercel and redeploy; the report summary is then emailed to the lead.
-`LLM_API_KEY` is also optional — without it, plain-English intake uses the built-in deterministic parser. See `.env.example` for the full list. Never commit real keys.
-**Fallback (no keys set):** nothing breaks. Leads are kept in memory only, and the API honestly returns `stored:"memory"`, `emailSent:false` instead of pretending they were saved. If a configured store fails, the API returns an error rather than claiming success.
+### Backend activation (optional — simplest: 1 variable)
+Nothing to set up to use the tool: results, share links and intake work with **zero keys**. Keys only add lead saving / report email.
+
+| Want | Set in Vercel → Settings → Environment Variables | Then |
+|---|---|---|
+| Save leads (easiest) | `LEAD_WEBHOOK_URL` = any URL that accepts a JSON POST | Redeploy |
+| Save leads in a database | `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, after running the SQL below once | Redeploy |
+| Email the report | `RESEND_API_KEY` (optional `LEAD_FROM_EMAIL`) | Redeploy |
+
+Supabase SQL (run once): `create table leads (id bigint generated always as identity primary key, email text not null, company text, role text, spend_band text, report jsonb, created_at timestamptz default now());`
+
+Check it worked: submit the lead form on the live site — response `stored:"webhook"` or `"supabase"` (and `emailSent:true` if Resend is set).
+No keys set? Nothing breaks: leads stay in memory and the API honestly returns `stored:"memory"`, `emailSent:false`. A configured store that fails returns an error, never fake success. `LLM_API_KEY` is optional too — without it, intake uses the built-in parser. Full list: `.env.example`. Never commit real keys.
 
 ## Decisions (5 trade-offs)
 1. **TypeScript, no framework** — strict `tsc` over `src/` (incl. `src/api/`), `app.ts`, `server.ts`, tests; compiled JS committed so Vercel/static hosts deploy with no build step and the bundle stays tiny for Lighthouse. Originally shipped as vanilla JS for speed, migrated to TS after submission (28 Dec) without changing behaviour; runtime schema validation in `src/parser.ts` still guards the LLM boundary.
