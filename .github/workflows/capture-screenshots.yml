@@ -1,0 +1,55 @@
+name: Capture real screenshots (temporary)
+"on":
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Capture screenshots and demo from live site
+        run: |
+          cat > capture.mjs <<'EOF'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch();
+          const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, recordVideo: { dir: 'video', size: { width: 1440, height: 900 } } });
+          const page = await context.newPage();
+          await page.goto('https://meterline-llm-optimizer.vercel.app/', { waitUntil: 'networkidle' });
+          await page.waitForTimeout(2000);
+          await page.screenshot({ path: 'screenshots/01-home.png' });
+          await page.mouse.wheel(0, 500);
+          await page.waitForTimeout(1500);
+          await page.mouse.wheel(0, -500);
+          await page.waitForTimeout(1000);
+          await page.getByRole('button', { name: 'Try sample report' }).click();
+          await page.waitForTimeout(2000);
+          await page.evaluate(() => { const h = [...document.querySelectorAll('h2')].find(e => e.textContent.trim() === 'Results'); if (h) { h.scrollIntoView(); window.scrollBy(0, -16); } });
+          await page.waitForTimeout(1500);
+          await page.screenshot({ path: 'screenshots/02-results.png' });
+          await page.mouse.wheel(0, 650);
+          await page.waitForTimeout(2000);
+          await page.evaluate(() => { const i = [...document.querySelectorAll('input')].find(e => e.value.includes('?r=')); if (i) { i.scrollIntoView({ block: 'center' }); } });
+          await page.waitForTimeout(1500);
+          await page.screenshot({ path: 'screenshots/03-share.png' });
+          await page.mouse.wheel(0, 500);
+          await page.waitForTimeout(2500);
+          await context.close();
+          await browser.close();
+          EOF
+          node capture.mjs
+          ls -la screenshots video
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          ffmpeg -y -i video/*.webm -c:v libx264 -pix_fmt yuv420p -movflags +faststart demo.mp4
+          python3 -c "import pathlib; p=pathlib.Path('README.md'); t=p.read_text(); t=t.replace('Demo video (75s): [demo.mp4](demo.mp4) \u2014 slideshow walkthrough with captions; upload to YouTube/Loom and replace with hosted link when available.', 'Demo video: [demo.mp4](demo.mp4) \u2014 real browser recording of the live sample-report flow.'); p.write_text(t)"
+          rm -rf video capture.mjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add screenshots/01-home.png screenshots/02-results.png screenshots/03-share.png demo.mp4 README.md
+          git status --short
+          git commit -m 'docs: add real screenshots' || echo 'No changes to commit'
+          git push
