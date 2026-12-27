@@ -16,10 +16,11 @@ function render(){
  <label>Repeated prefix %<input type="number" min="0" max="100" data-i="${i}" data-k="repeatedPrefixShare" data-pct="1" value="${l.repeatedPrefixShare*100}"></label>
  <label>Can wait 24h %<input type="number" min="0" max="100" data-i="${i}" data-k="delayableShare" data-pct="1" value="${l.delayableShare*100}"></label>
  <label>Easy requests %<input type="number" min="0" max="100" data-i="${i}" data-k="easyShare" data-pct="1" value="${l.easyShare*100}"></label>
- </div><button data-remove="${i}">Remove line</button></div>`).join('');
+ </div><button data-dup="${i}">Duplicate</button> <button data-remove="${i}">Remove line</button></div>`).join('');
  document.querySelectorAll('[data-k]').forEach(el=>el.oninput=()=>{
    const v=el.dataset.pct?Number(el.value)/100:(el.type==='number'?Number(el.value):el.value);
    lines[el.dataset.i][el.dataset.k]=v; localStorage.setItem('meterline-lines',JSON.stringify(lines));});
+ document.querySelectorAll('[data-dup]').forEach(b=>b.onclick=()=>{lines.splice(Number(b.dataset.dup)+1,0,{...lines[b.dataset.dup]});render();});
  document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{lines.splice(b.dataset.remove,1);render();});
 }
 $('#add').onclick=()=>{lines.push(lines[0]?{...lines[0]}:{modelId:'claude-sonnet-4-5',requests:100000,inputTokens:2000,outputTokens:500,task:'chat',quality:'good',repeatedPrefixShare:0,delayableShare:0,easyShare:0});render();};
@@ -41,7 +42,7 @@ $('#calc').onclick=()=>{
   $('#results').hidden=false; $('#lead').hidden=false;
   $('#results').innerHTML=`<h2>Results</h2>
    <p>Current <span class="big">${money(r.current)}/mo</span> → Optimised <span class="big">${money(r.optimised)}/mo</span></p>
-   <p><strong>Annual savings: ${money(r.annualSavings)}</strong></p>
+   <p><strong>Annual savings: ${money(r.annualSavings)} (${r.current?Math.round((r.current-r.optimised)/r.current*100):0}% reduction)</strong></p><h3>Spending forecast (estimate)</h3><p>Optimised: 3mo ${money(r.optimised*3)} · 6mo ${money(r.optimised*6)} · 12mo ${money(r.optimised*12)} at current volume. What-if: <label>Volume change <input type=range id=whatif min=-50 max=200 value=0> <span id=whatifVal>0%</span></label> <span id=whatifOut></span></p><button onclick='window.print()'>Export PDF (print)</button>
    ${r.verdict==='high'?'<p><strong>Saving over $1,000/mo — talk to Meterline to lock this in.</strong></p>':''}
    ${r.verdict==='efficient'?'<p>Honestly, you are already efficient — savings under $50/mo. Sign up for price-drop alerts instead.</p>':''}
    ${r.rows.map(row=>`<p>${row.currentModel} ${money(row.currentCost)} → ${row.recommendedModel} ${money(row.optimisedCost)} — saves ${money(row.savings)}. ${row.reason}<br>
@@ -50,6 +51,7 @@ $('#calc').onclick=()=>{
    <p>Levers apply in order downgrade → caching → batch → routing → committed, each on the remaining cost, so nothing is double-counted.</p>
    <label>Shareable report URL (no email/company)<input readonly value="${share}"></label>`;
   $('#results').scrollIntoView();
+ const w=document.querySelector('#whatif'); if(w) w.oninput=()=>{const f=1+Number(w.value)/100;document.querySelector('#whatifVal').textContent=w.value+'%';document.querySelector('#whatifOut').textContent=`→ optimised ${money(r.optimised*f)}/mo, saving ${money((r.current-r.optimised)*f)}/mo`;};
 };
 $('#leadForm').onsubmit=async e=>{e.preventDefault();
   const body=Object.fromEntries(new FormData(e.target)); body.report=lastReport?sharePayload(lastReport):null;
