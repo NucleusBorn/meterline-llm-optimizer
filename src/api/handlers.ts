@@ -73,7 +73,7 @@ async function storeLead(lead: Lead, env: Record<string, string | undefined>, fe
   if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
     const r = await fetchFn(`${env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/leads`, {
       method: 'POST',
-      headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, ...(env.SUPABASE_SERVICE_ROLE_KEY.startsWith('eyJ') ? { authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` } : {}),
         'content-type': 'application/json', prefer: 'return=minimal' },
       body: JSON.stringify({ email: lead.email, company: lead.company, role: lead.role,
         spend_band: lead.spendBand, report: lead.report }),
