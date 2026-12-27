@@ -46,7 +46,7 @@ $('#calc').onclick=()=>{
    ${r.verdict==='high'?'<p><strong>Saving over $1,000/mo — talk to Meterline to lock this in.</strong></p>':''}
    ${r.verdict==='efficient'?'<p>Honestly, you are already efficient — savings under $50/mo. Sign up for price-drop alerts instead.</p>':''}
    ${r.rows.map(row=>`<p>${row.currentModel} ${money(row.currentCost)} → ${row.recommendedModel} ${money(row.optimisedCost)} — saves ${money(row.savings)}. ${row.reason}<br>
-     Top 3: ${row.top3.map(m=>`${m.name} ${money(m.cost)} (tier ${m.tier}, ${m.tradeoff})`).join(' · ')}</p>`).join('')}
+     Confidence: ${row.recommendedModel===row.currentModel?'High — no model change':'Medium — same quality tier, verify on your eval set'}. Quality risk: ${row.recommendedModel===row.currentModel?'Low':'Possible output differences on hard cases'}. Test before switching: run 100 representative prompts on both models, compare quality + cost, then roll out 10% traffic. Assumptions: prices checked 2026-12-23, shares as entered.<br>Top 3: ${row.top3.map(m=>`${m.name} ${money(m.cost)} (tier ${m.tier}, ${m.tradeoff})`).join(' · ')}</p>`).join('')}
    <h3>Savings by lever</h3>${Object.entries(r.levers).map(([k,v])=>`<div class="barRow"><span>${k}</span><div class="bar" style="width:${Math.max(0,v/max*100)}%"></div><span>${money(v)}</span></div>`).join('')}
    <p>Levers apply in order downgrade → caching → batch → routing → committed, each on the remaining cost, so nothing is double-counted.</p>
    <label>Shareable report URL (no email/company)<input readonly value="${share}"></label>`;
