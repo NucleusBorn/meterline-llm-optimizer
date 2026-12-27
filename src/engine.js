@@ -39,23 +39,23 @@ export function analyzeLine(line,opts={}){
   if(!current) throw new Error(`Unknown model: ${line.modelId}`);
   const currentCost=lineCost(current,line);
   let remaining=currentCost; const levers={};
-  // 1 downgrade
+
   const best=cheapestMeetingTier(line);
   const downgraded = best.cost<remaining ? best.model : current;
   // Signed: a model chosen for its cache pricing can cost more at list price;
   // the caching lever then more than offsets it. Sum still equals total.
   levers.downgrade=remaining-lineCost(downgraded,line); remaining-=levers.downgrade;
-  // 2 caching: repeated-prefix share of input tokens billed at cacheRead price
+
   const cacheSaving=cacheSavingFor(downgraded,line);
   levers.caching=Math.min(remaining,cacheSaving); remaining-=levers.caching;
-  // 3 batch
+
   levers.batch=remaining*clamp01(line.delayableShare)*(downgraded.batchDiscount||0); remaining-=levers.batch;
-  // 4 routing easy requests to cheapest small model
+
   const small=ALL_MODELS.filter(m=>m.tier===1).map(m=>({m,c:lineCost(m,line)})).sort((a,b)=>a.c-b.c)[0];
   const base=lineCost(downgraded,line);
   const routeRatio=base>0?Math.max(0,1-small.c/base):0;
   levers.routing=remaining*clamp01(line.easyShare)*routeRatio; remaining-=levers.routing;
-  // 5 committed capacity: stated assumption, flat 20% off list on the remainder
+
   levers.committed=opts.committed?remaining*0.20:0; remaining-=levers.committed;
   return {line,currentModel:current.name,recommendedModel:downgraded.name,
     currentCost,optimisedCost:remaining,savings:currentCost-remaining,levers,
