@@ -1,0 +1,3 @@
+# Never let Vercel see TypeScript in api/ (it registers api/*.ts as
+# functions conflicting with api/*.js). TS source lives in src/api/.
+api/*.ts
