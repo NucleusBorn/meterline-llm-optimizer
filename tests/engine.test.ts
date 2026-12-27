@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import {analyze,analyzeLine,lineCost,encodeShare,decodeShare,sharePayload} from '../src/engine.js';
 import {modelById,ALL_MODELS,PROVIDERS} from '../src/models.js';
 import {parseWorkload,validateWorkload} from '../src/parser.js';
-import {intakeHandler,leadHandler,makeRateLimiter} from '../api/handlers.js';
+import {intakeHandler,leadHandler,makeRateLimiter} from '../src/api/handlers.js';
 import type {WorkloadLine} from '../src/models.js';
 const base:WorkloadLine={modelId:'claude-sonnet-4-5',requests:100000,inputTokens:2000,outputTokens:500,task:'chat',quality:'good',repeatedPrefixShare:0,delayableShare:0,easyShare:0};
 test('catalogue: 6 providers x flagship/mid/small',()=>{

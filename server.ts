@@ -1,7 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { intakeHandler, leadHandler, makeRateLimiter } from './api/handlers.js';
+import { intakeHandler, leadHandler, makeRateLimiter } from './src/api/handlers.js';
 
 const root = path.dirname(new URL(import.meta.url).pathname);
 const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.md': 'text/plain' };
