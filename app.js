@@ -60,7 +60,6 @@ $('#leadForm').onsubmit=async e=>{e.preventDefault();
     $('#leadMsg').textContent=r.ok?'Saved — report recorded (email delivery not enabled in this demo).':'Saved locally; server rejected it, check email.';
   }catch{$('#leadMsg').textContent='Saved locally (backend unreachable in static preview).';}
 };
-// Shared report view
 const shared=new URLSearchParams(location.search).get('r');
 if(shared){try{const d=JSON.parse(atob(shared.replaceAll('-','+').replaceAll('_','/')));
   $('#results').hidden=false;
