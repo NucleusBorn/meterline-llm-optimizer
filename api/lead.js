@@ -5,8 +5,7 @@ async function storeLead(body) {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   if (supabaseUrl && supabaseKey) {
-    const headers = { apikey: supabaseKey, 'Content-Type': 'application/json', Prefer: 'return=representation' };
-    if (supabaseKey.startsWith('eyJ')) headers.Authorization = `Bearer ${supabaseKey}`;
+    const headers = { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}`, 'Content-Type': 'application/json', Prefer: 'return=representation' };
     const r = await fetch(`${supabaseUrl.replace(/\/$/, '')}/rest/v1/leads`, { method: 'POST', headers, body: JSON.stringify(lead) });
     if (!r.ok) throw new Error(`supabase ${r.status}: ${await r.text()}`);
     const rows = await r.json().catch(() => []);
@@ -33,6 +32,6 @@ export default async function handler(req, res) {
     return res.status(r.status).json({ ...r.json, stored: Boolean(stored), ...(stored || {}) });
   } catch (e) {
     console.error('lead storage failed', e);
-    return res.status(502).json({ error: 'lead storage failed', stored: false });
+    return res.status(502).json({ error: 'lead storage failed', detail: String(e.message || e).slice(0, 300), stored: false });
   }
 }
