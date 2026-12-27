@@ -43,15 +43,15 @@ Source: https://api-docs.deepseek.com/quick_start/pricing (checked 2026-12-28)
 
 | Model | Level | Input | Output | Cache read | Batch |
 |---|---|---|---|---|---|
-| DeepSeek Reasoner (R1) | flagship | 0.55 | 2.19 | 0.14 | 0% |
-| DeepSeek Chat (V3) | mid | 0.27 | 1.1 | 0.07 | 0% |
-| DeepSeek Chat (off-peak) | small | 0.135 | 0.55 | 0.035 | 0% |
+| DeepSeek V4 Pro (peak) | flagship | 1.32 | 3.96 | 0.044 | 0% |
+| DeepSeek V4.1 Flash (peak) | mid | 0.3 | 1.2 | 0.006 | 0% |
+| DeepSeek V4.1 Flash (off-peak) | small | 0.15 | 0.6 | 0.003 | 0% |
 
 ## Groq (open-weight Llama)
 Source: https://groq.com/pricing/ (checked 2026-12-28)
 
 | Model | Level | Input | Output | Cache read | Batch |
 |---|---|---|---|---|---|
-| Llama 4 Maverick (Groq) | flagship | 0.24 | 0.97 | 0.24 | 50% |
-| Llama 3.3 70B (Groq) | mid | 0.59 | 0.79 | 0.59 | 50% |
-| Llama 3.1 8B (Groq) | small | 0.05 | 0.08 | 0.05 | 50% |
+| Llama 4 Maverick (Groq) | flagship | 0.2 | 0.6 | 0.1 | 50% |
+| Llama 3.3 70B (Groq) | mid | 0.59 | 0.79 | 0.295 | 50% |
+| Llama 3.1 8B (Groq) | small | 0.05 | 0.08 | 0.025 | 50% |
