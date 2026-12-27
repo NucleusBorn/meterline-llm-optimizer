@@ -5,7 +5,11 @@ A free, no-login web app that shows a team what its LLM workload should cost: de
 **Live URL:** https://meterline-llm-optimizer.vercel.app/
 
 ## Screenshots / demo
+![Home / intake](screenshots/01-home.png)
+![Sample results](screenshots/02-results.png)
+![Shareable report](screenshots/03-share.png)
 
+Demo video (75s): [demo.mp4](demo.mp4) — slideshow walkthrough with captions; upload to YouTube/Loom and replace with hosted link when available.
 
 ## Quick start
 ```bash
@@ -21,4 +25,3 @@ Env vars (server only, never commit): `LLM_API_KEY` (optional; without it intake
 3. **Sequential levers on remaining cost** — downgrade → caching → batch → routing → committed; guarantees no double-counting, at the cost of order-dependence (documented in UI).
 4. **Share report encoded in URL** — zero backend needed for public reports and email/company are stripped by construction; cost: long URLs, no revocation.
 5. **Parser fallback always on** — tool works with AI off / cap hit; cost: parser is less flexible than an LLM, so inferred fields are flagged for review.
-**1. Homepage / plain-English intake** ![Meterline homepage](https://s0.wp.com/mshots/v1/https%3A%2F%2Fmeterline-llm-optimizer.vercel.app%2F?w=1200) **2. Sample results — $6,750/mo to $202.3/mo, 97% reduction** ![Meterline sample results](https://s0.wp.com/mshots/v1/https%3A%2F%2Fmeterline-llm-optimizer.vercel.app%2F%3Fr%3DeyJ2IjoxLCJjdXJyZW50Ijo2NzUwLCJvcHRpbWlzZWQiOjIwMi4zLCJzYXZpbmdzIjo2NTQ3LjcsInJvd3MiOlt7ImZyb20iOiJDbGF1ZGUgU29ubmV0IDQuNSIsInRvIjoiTGxhbWEgNCBNYXZlcmljayAoR3JvcSkiLCJyZXF1ZXN0cyI6NTAwMDAwLCJ0YXNrIjoiY2hhdCIsImN1cnJlbnRDb3N0Ijo2NzUwLCJvcHRpbWlzZWRDb3N0IjoyMDIuMywic2F2aW5ncyI6NjU0Ny43fV19?w=1200) **3. Shareable report (no email/company)** [Open the sample shareable report](https://meterline-llm-optimizer.vercel.app/?r=eyJ2IjoxLCJjdXJyZW50Ijo2NzUwLCJvcHRpbWlzZWQiOjIwMi4zLCJzYXZpbmdzIjo2NTQ3LjcsInJvd3MiOlt7ImZyb20iOiJDbGF1ZGUgU29ubmV0IDQuNSIsInRvIjoiTGxhbWEgNCBNYXZlcmljayAoR3JvcSkiLCJyZXF1ZXN0cyI6NTAwMDAwLCJ0YXNrIjoiY2hhdCIsImN1cnJlbnRDb3N0Ijo2NzUwLCJvcHRpbWlzZWRDb3N0IjoyMDIuMywic2F2aW5ncyI6NjU0Ny43fV19) ![Meterline shareable report](https://image.thum.io/get/width/1200/https://meterline-llm-optimizer.vercel.app/) **Demo (60-90s walkthrough):** open the [live site](https://meterline-llm-optimizer.vercel.app/), click **Try sample report**, review Results and Savings by lever, then copy the Shareable report URL.

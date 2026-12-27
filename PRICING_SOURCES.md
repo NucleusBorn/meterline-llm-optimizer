@@ -1,9 +1,9 @@
 # Pricing Sources
 
-All prices USD per 1M tokens, checked 2026-12-23 against official pricing pages. Cache write pricing, where charged, is not modelled (stated limitation); cache read is modelled. Batch discount is the provider batch-API discount where offered, else 0.
+All prices USD per 1M tokens, checked 2026-12-28 against official pricing pages. Cache write pricing, where charged, is not modelled (stated limitation); cache read is modelled. Batch discount is the provider batch-API discount where offered, else 0.
 
 ## OpenAI
-Source: https://openai.com/api/pricing/ (checked 2026-12-23)
+Source: https://openai.com/api/pricing/ (checked 2026-12-28)
 
 | Model | Level | Input | Output | Cache read | Batch |
 |---|---|---|---|---|---|
@@ -12,7 +12,7 @@ Source: https://openai.com/api/pricing/ (checked 2026-12-23)
 | GPT-5 nano | small | 0.05 | 0.4 | 0.005 | 50% |
 
 ## Anthropic
-Source: https://www.anthropic.com/pricing (checked 2026-12-23)
+Source: https://www.anthropic.com/pricing (checked 2026-12-28)
 
 | Model | Level | Input | Output | Cache read | Batch |
 |---|---|---|---|---|---|
@@ -21,7 +21,7 @@ Source: https://www.anthropic.com/pricing (checked 2026-12-23)
 | Claude Haiku 4.5 | small | 1 | 5 | 0.1 | 50% |
 
 ## Google (Gemini)
-Source: https://ai.google.dev/gemini-api/docs/pricing (checked 2026-12-23)
+Source: https://ai.google.dev/gemini-api/docs/pricing (checked 2026-12-28)
 
 | Model | Level | Input | Output | Cache read | Batch |
 |---|---|---|---|---|---|
@@ -30,16 +30,16 @@ Source: https://ai.google.dev/gemini-api/docs/pricing (checked 2026-12-23)
 | Gemini 2.5 Flash-Lite | small | 0.1 | 0.4 | 0.01 | 50% |
 
 ## Mistral
-Source: https://mistral.ai/pricing (checked 2026-12-23)
+Source: https://mistral.ai/pricing (checked 2026-12-28)
 
 | Model | Level | Input | Output | Cache read | Batch |
 |---|---|---|---|---|---|
-| Mistral Large | flagship | 2 | 6 | 0.2 | 50% |
-| Mistral Medium | mid | 0.4 | 2 | 0.04 | 50% |
-| Mistral Small | small | 0.1 | 0.3 | 0.01 | 50% |
+| Mistral Large 3 | flagship | 0.5 | 1.5 | 0.05 | 50% |
+| Mistral Medium 3.5 | mid | 1.5 | 7.5 | 0.15 | 50% |
+| Mistral Small 4 | small | 0.15 | 0.6 | 0.015 | 50% |
 
 ## DeepSeek
-Source: https://api-docs.deepseek.com/quick_start/pricing (checked 2026-12-23)
+Source: https://api-docs.deepseek.com/quick_start/pricing (checked 2026-12-28)
 
 | Model | Level | Input | Output | Cache read | Batch |
 |---|---|---|---|---|---|
@@ -48,10 +48,10 @@ Source: https://api-docs.deepseek.com/quick_start/pricing (checked 2026-12-23)
 | DeepSeek Chat (off-peak) | small | 0.135 | 0.55 | 0.035 | 0% |
 
 ## Groq (open-weight Llama)
-Source: https://groq.com/pricing/ (checked 2026-12-23)
+Source: https://groq.com/pricing/ (checked 2026-12-28)
 
 | Model | Level | Input | Output | Cache read | Batch |
 |---|---|---|---|---|---|
-| Llama 4 Maverick (Groq) | flagship | 0.2 | 0.6 | 0.2 | 50% |
+| Llama 4 Maverick (Groq) | flagship | 0.24 | 0.97 | 0.24 | 50% |
 | Llama 3.3 70B (Groq) | mid | 0.59 | 0.79 | 0.59 | 50% |
 | Llama 3.1 8B (Groq) | small | 0.05 | 0.08 | 0.05 | 50% |
