@@ -9,7 +9,7 @@ A free, no-login web app that shows a team what its LLM workload should cost: de
 ![Sample results](screenshots/02-results.png)
 ![Shareable report](screenshots/03-share.png)
 
-Demo video (75s): [demo.mp4](demo.mp4) — slideshow walkthrough with captions; upload to YouTube/Loom and replace with hosted link when available.
+Demo video: [demo.mp4](demo.mp4) — real browser recording of the live sample-report flow.
 
 ## Quick start
 ```bash
