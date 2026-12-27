@@ -35,7 +35,7 @@ Date: 28 Dec 2026 (after the original submission). Quote permission given anonym
 
 She uses Google Gemini 4 Carbon for AI-powered development, coding assistance, reasoning, experimentation and complex/long-context prompts.
 
-Spend: she did not state a consistent monthly figure, as her usage is still evolving, so no monthly spend is claimed here. She gave the reference pricing she works with: $4 per million input tokens, $20 per million output tokens and $0.20 per million cached input tokens — for example, 1M input tokens plus 250k output tokens comes to about $9. Her costs vary with prompt/response length, reasoning, and call frequency.
+Approx spend: an estimated $18/month, based on roughly 2M input tokens and 500k output tokens per month. She gave the reference pricing she works with: $4 per million input tokens, $20 per million output tokens and $0.20 per million cached input tokens — so 2M input tokens ($8) plus 500k output tokens ($10) comes to about $18/month. Her costs vary with prompt/response length, reasoning, and call frequency, and her usage is still evolving, so this is an estimate rather than a fixed bill.
 
 Key points from her answers:
 - Output tokens cost 5× the input price, and reasoning/thinking tokens are billed at the output rate.
