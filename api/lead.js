@@ -1,7 +1,7 @@
 import { leadHandler } from './handlers.js';
 
 async function storeLead(body) {
-  const lead = { email: body.email, company: body.company || null, role: body.role || null, monthly_spend: body.monthlySpend || body.monthly_spend || null, tools: body.tools || null, payload: body };
+  const lead = { email: body.email, company: body.company || null, role: body.role || null, monthly_spend: body.monthlySpend || body.spendBand || body.monthly_spend || null, tools: body.tools || null, payload: body };
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   if (supabaseUrl && supabaseKey) {
@@ -27,10 +27,10 @@ export default async function handler(req, res) {
     try { body = JSON.parse(body || '{}'); } catch { return res.status(400).json({ error: 'bad json' }); }
   }
   const r = leadHandler(body || {});
-  if (r.status !== 200) return res.status(r.status).json(r.json);
+  if (r.status >= 400) return res.status(r.status).json(r.json);
   try {
     const stored = await storeLead(body || {});
-    return res.status(200).json({ ...r.json, stored: Boolean(stored), ...(stored || {}) });
+    return res.status(r.status).json({ ...r.json, stored: Boolean(stored), ...(stored || {}) });
   } catch (e) {
     console.error('lead storage failed', e);
     return res.status(502).json({ error: 'lead storage failed', stored: false });
