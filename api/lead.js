@@ -1,6 +1,5 @@
 import { leadHandler } from './handlers.js';
 
-// Vercel serverless wrapper: POST /api/lead
 export default function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method not allowed' });
   let body = req.body;
