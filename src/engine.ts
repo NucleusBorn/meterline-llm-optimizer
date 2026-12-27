@@ -4,7 +4,7 @@ import type { CatalogModel, Tier, WorkloadLine } from './models.js';
 export type LeverName = 'downgrade' | 'caching' | 'batch' | 'routing' | 'committed';
 export type Levers = Record<LeverName, number>;
 export interface TopModel { id: string; name: string; providerName: string; tier: Tier; input: number; output: number; cost: number; tradeoff: string; }
-export interface LineReport { line: WorkloadLine; currentModel: string; recommendedModel: string; currentCost: number; optimisedCost: number; savings: number; levers: Levers; top3: TopModel[]; reason: string; }
+export interface LineReport { line: WorkloadLine; currentModel: string; recommendedModel: string; currentCost: number; optimisedCost: number; savings: number; levers: Levers; top3: TopModel[]; reason: string; confidence: 'high'|'medium'|'low'; qualityRisk: string; }
 export interface Report { rows: LineReport[]; current: number; optimised: number; savings: number; annualSavings: number; levers: Levers; verdict: 'high' | 'efficient' | 'moderate'; }
 export interface SharePayload { v: 1; current: number; optimised: number; savings: number; rows: { from: string; to: string; requests: number; task: string; currentCost: number; optimisedCost: number; savings: number }[]; }
 export interface AnalyzeOptions { committed?: boolean; }
@@ -34,7 +34,7 @@ export function topModels(line: WorkloadLine, n = 3): TopModel[] {
   const tier = requiredTier(line);
   return ALL_MODELS.filter(m => m.tier >= tier)
     .map(m => ({ id: m.id, name: m.name, providerName: m.providerName, tier: m.tier, input: m.input, output: m.output, cost: lineCost(m, line),
-      tradeoff: m.tier === 3 ? 'Frontier quality, highest price' : m.tier === 2 ? 'Good quality, mid price' : 'Cheapest, check quality on your evals' }))
+      tradeoff: m.tier === 3 ? 'Frontier tier, verify on your evals' : m.tier === 2 ? 'Strong tier-2 quality, not proven frontier-equivalent' : 'Cheapest, check quality on your evals' }))
     .sort((a, b) => a.cost - b.cost).slice(0, n);
 }
 /**
@@ -64,11 +64,16 @@ export function analyzeLine(line: WorkloadLine, opts: AnalyzeOptions = {}): Line
   const routeRatio = base > 0 ? Math.max(0, 1 - small.c / base) : 0;
   levers.routing = remaining * clamp01(line.easyShare) * routeRatio; remaining -= levers.routing;
   levers.committed = opts.committed ? remaining * 0.20 : 0; remaining -= levers.committed;
+  const changed = downgraded.id !== current.id;
+  const bigDrop = currentCost > 0 && remaining / currentCost < 0.2;
   return { line, currentModel: current.name, recommendedModel: downgraded.name,
     currentCost, optimisedCost: remaining, savings: currentCost - remaining, levers,
     top3: topModels(line),
-    reason: downgraded.id !== current.id
-      ? `${downgraded.name} meets your quality tier for ${line.task} at a lower per-token price.`
+    confidence: !changed ? 'high' : bigDrop ? 'low' : 'medium',
+    qualityRisk: !changed ? 'Low — no model change.'
+      : `Possible output differences${bigDrop ? ' — savings over 80% usually mean a real quality trade-off' : ''}; tier is a floor, not proof of equal quality. Test on 100 representative prompts before switching.`,
+    reason: changed
+      ? `${downgraded.name} meets your tier-${requiredTier(line)} floor for ${line.task} at a lower per-token price (not a claim of identical quality).`
       : `${current.name} is already the cheapest model meeting your quality tier.` };
 }
 export function analyze(lines: WorkloadLine[], opts: AnalyzeOptions = {}): Report {

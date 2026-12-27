@@ -21,18 +21,21 @@ export const PROVIDERS: Provider[] = [
   {id:'gemini-3-flash',name:'Gemini 3 Flash',level:'mid',tier:2,input:0.5,output:3,cacheRead:0.05,batchDiscount:0.5},
   {id:'gemini-2-5-flash-lite',name:'Gemini 2.5 Flash-Lite',level:'small',tier:1,input:0.1,output:0.4,cacheRead:0.01,batchDiscount:0.5}]},
  {id:'mistral',name:'Mistral',source:'https://mistral.ai/pricing',models:[
-  {id:'mistral-large',name:'Mistral Large 3',level:'flagship',tier:3,input:0.5,output:1.5,cacheRead:0.05,batchDiscount:0.5},
+  {id:'mistral-large',name:'Mistral Large 3',level:'flagship',tier:2,input:0.5,output:1.5,cacheRead:0.05,batchDiscount:0.5},
   {id:'mistral-medium',name:'Mistral Medium 3.5',level:'mid',tier:2,input:1.5,output:7.5,cacheRead:0.15,batchDiscount:0.5},
   {id:'mistral-small',name:'Mistral Small 4',level:'small',tier:1,input:0.15,output:0.6,cacheRead:0.015,batchDiscount:0.5}]},
  {id:'deepseek',name:'DeepSeek',source:'https://api-docs.deepseek.com/quick_start/pricing',models:[
-  {id:'deepseek-reasoner',name:'DeepSeek Reasoner (R1)',level:'flagship',tier:3,input:0.55,output:2.19,cacheRead:0.14,batchDiscount:0},
-  {id:'deepseek-chat',name:'DeepSeek Chat (V3)',level:'mid',tier:2,input:0.27,output:1.1,cacheRead:0.07,batchDiscount:0},
-  {id:'deepseek-chat-offpeak',name:'DeepSeek Chat (off-peak)',level:'small',tier:1,input:0.135,output:0.55,cacheRead:0.035,batchDiscount:0}]},
+  {id:'deepseek-reasoner',name:'DeepSeek V4 Pro (peak)',level:'flagship',tier:3,input:1.32,output:3.96,cacheRead:0.044,batchDiscount:0},
+  {id:'deepseek-chat',name:'DeepSeek V4.1 Flash (peak)',level:'mid',tier:2,input:0.3,output:1.2,cacheRead:0.006,batchDiscount:0},
+  {id:'deepseek-chat-offpeak',name:'DeepSeek V4.1 Flash (off-peak)',level:'small',tier:1,input:0.15,output:0.6,cacheRead:0.003,batchDiscount:0}]},
  {id:'groq',name:'Groq (open-weight Llama)',source:'https://groq.com/pricing/',models:[
-  {id:'llama-4-maverick',name:'Llama 4 Maverick (Groq)',level:'flagship',tier:3,input:0.24,output:0.97,cacheRead:0.24,batchDiscount:0.5},
-  {id:'llama-3-3-70b',name:'Llama 3.3 70B (Groq)',level:'mid',tier:2,input:0.59,output:0.79,cacheRead:0.59,batchDiscount:0.5},
-  {id:'llama-3-1-8b',name:'Llama 3.1 8B (Groq)',level:'small',tier:1,input:0.05,output:0.08,cacheRead:0.05,batchDiscount:0.5}]},
+  {id:'llama-4-maverick',name:'Llama 4 Maverick (Groq)',level:'flagship',tier:2,input:0.2,output:0.6,cacheRead:0.1,batchDiscount:0.5},
+  {id:'llama-3-3-70b',name:'Llama 3.3 70B (Groq)',level:'mid',tier:2,input:0.59,output:0.79,cacheRead:0.295,batchDiscount:0.5},
+  {id:'llama-3-1-8b',name:'Llama 3.1 8B (Groq)',level:'small',tier:1,input:0.05,output:0.08,cacheRead:0.025,batchDiscount:0.5}]},
 ];
+// Tier is capability evidence, not provider marketing level: a provider 'flagship'
+// can be tier 2 (Mistral Large 3, Llama 4 Maverick) if benchmarks do not show
+// frontier equivalence. See MODEL_TIERS.md.
 export const ALL_MODELS: CatalogModel[] = PROVIDERS.flatMap(p=>p.models.map(m=>({...m,provider:p.id,providerName:p.name,source:p.source})));
 export const modelById = (id: string): CatalogModel | undefined => ALL_MODELS.find(m=>m.id===id);
 export const TASKS: Task[] = ['chat','classification','summarisation','code','rag','agentic'];
