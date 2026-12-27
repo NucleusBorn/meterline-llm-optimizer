@@ -12,13 +12,13 @@ flowchart LR
   E --> R[Results + lever chart]
   R --> S[Share URL: base64url report, no email/company]
   R -->|after results only| L[/api/lead/]
-  L --> DB[(Lead store: stub in-memory; Supabase/Neon/D1 in prod)]
+  L --> DB[(Lead store: Supabase `leads` table or webhook (env-configured); in-memory fallback, labelled as such)]
   L --> EM[Resend/Postmark/SES report email]
 ```
 
 Data flow: text → structured workload lines (reviewed/edited by user, inferred fields flagged) → engine reprices each line → levers applied sequentially to remaining cost → results, share link, optional lead capture.
 
-Stack rationale: vanilla JS/HTML/CSS + Node stdlib server. No dependencies = no supply-chain risk, instant cold start, easy Lighthouse scores, and the same `src/` modules run in browser and tests. TypeScript was traded for shipping speed; the LLM boundary is runtime-validated instead.
+Stack rationale: TypeScript (strict) + HTML/CSS + Node stdlib server, zero runtime dependencies (typescript/@types/node are dev-only) = no supply-chain risk, instant cold start, easy Lighthouse scores, and the same `src/` modules run in browser and tests. Compiled JS is committed next to the `.ts` source so serverless/static hosts need no build step. Lead storage/email are real but env-configured (Supabase PostgREST or webhook; Resend for report email) so no secrets live in the repo; unconfigured deployments fall back to in-memory storage and say so in the API response. The LLM boundary is runtime-validated as well as typed.
 
 Bounding LLM cost/latency: 2,000-char input cap, per-IP rate limit (20/min), hard $5/day spend cap in `api/handlers.js` (`llmBudgetOk`), parser fallback on timeout/invalid JSON/cap-hit so the tool never breaks. A visitor cannot run up more than the daily cap; at cap, intake silently degrades to the parser with a notice.
 

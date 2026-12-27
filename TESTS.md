@@ -1,6 +1,6 @@
 # Tests
 
-Run: `npm test` (Node built-in test runner, no dependencies). File: `tests/engine.test.js` — 14 tests.
+Run: `npm test` (builds with tsc, then Node built-in test runner; zero runtime dependencies). Source: `tests/engine.test.ts` — 17 tests.
 
 Cost engine (≥5 required):
 1. catalogue: 6 providers × flagship/mid/small
@@ -20,4 +20,7 @@ LLM-output validation (≥2 required):
 
 Other:
 13. share payload strips email/company and round-trips
-14. lead validation and per-IP rate limiter
+14. lead validation, in-memory fallback labelling, and per-IP rate limiter
+15. lead stores via webhook and emails via Resend when configured (mocked fetch)
+16. lead stores via Supabase PostgREST when configured (mocked fetch)
+17. configured storage failure returns 502; email failure after store is a warning

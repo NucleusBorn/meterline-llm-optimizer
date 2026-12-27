@@ -1,0 +1,35 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { intakeHandler, leadHandler, makeRateLimiter } from './api/handlers.js';
+
+const root = path.dirname(new URL(import.meta.url).pathname);
+const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.md': 'text/plain' };
+const limit = makeRateLimiter({ limit: 20 });
+
+const server = http.createServer(async (req, res) => {
+  const send = (s: number, b: unknown, t = 'application/json'): void => {
+    res.writeHead(s, { 'content-type': t });
+    res.end(typeof b === 'string' ? b : JSON.stringify(b));
+  };
+  const url = req.url || '/';
+  if (url.startsWith('/api/')) {
+    if (!limit(req.socket.remoteAddress || 'unknown')) return send(429, { error: 'rate limited' });
+    let raw = '';
+    for await (const c of req) { raw += c; if (raw.length > 10000) return send(413, { error: 'too large' }); }
+    let body: Record<string, unknown> = {};
+    try { body = JSON.parse(raw || '{}') as Record<string, unknown>; } catch { return send(400, { error: 'bad json' }); }
+    const r = url === '/api/intake' ? await intakeHandler(body)
+      : url === '/api/lead' ? await leadHandler(body)
+      : { status: 404, json: { error: 'not found' } };
+    return send(r.status, r.json);
+  }
+  const file = path.join(root, url === '/' ? 'index.html' : url.split('?')[0]!);
+  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(404, 'not found', 'text/plain');
+  send(200, fs.readFileSync(file, 'utf8'), types[path.extname(file)] || 'text/plain');
+});
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const port = process.env.PORT || 3000;
+  server.listen(port, () => console.log('Meterline on', port));
+}
+export default server;

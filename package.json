@@ -1,1 +1,17 @@
-{"name":"meterline-llm-optimizer","private":true,"scripts":{"lint":"node --check server.js && node --check app.js && node --check src/engine.js && node --check src/parser.js && node --check src/models.js","start":"node server.js","test":"node --test","typecheck":"node --check src/engine.js"},"type":"module","version":"0.1.0"}
+{
+  "name": "meterline-llm-optimizer",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "start": "node server.js",
+    "test": "npm run build && node --test tests/engine.test.js"
+  },
+  "type": "module",
+  "version": "0.2.0",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}
