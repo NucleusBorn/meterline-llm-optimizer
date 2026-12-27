@@ -5,7 +5,8 @@ async function storeLead(body) {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   if (supabaseUrl && supabaseKey) {
-    const headers = { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}`, 'Content-Type': 'application/json', Prefer: 'return=representation' };
+    const headers = { apikey: supabaseKey, 'Content-Type': 'application/json', Prefer: 'return=representation' };
+    if (supabaseKey.startsWith('eyJ')) headers.Authorization = `Bearer ${supabaseKey}`;
     const r = await fetch(`${supabaseUrl.replace(/\/$/, '')}/rest/v1/leads`, { method: 'POST', headers, body: JSON.stringify(lead) });
     if (!r.ok) throw new Error(`supabase ${r.status}: ${await r.text()}`);
     const rows = await r.json().catch(() => []);
@@ -20,6 +21,7 @@ async function storeLead(body) {
 }
 
 export default async function handler(req, res) {
+  if (req.method === 'GET') return res.status(200).json({ ok: true, supabaseConfigured: Boolean(process.env.SUPABASE_URL && (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY)), webhookConfigured: Boolean(process.env.LEAD_WEBHOOK_URL) });
   if (req.method !== 'POST') return res.status(405).json({ error: 'method not allowed' });
   let body = req.body;
   if (typeof body === 'string') {
