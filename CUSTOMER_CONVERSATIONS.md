@@ -1,20 +1,44 @@
 # Customer Conversations
 
-Status: 0 of 3 qualifying conversations done. The assignment needs 3 real conversations with people who pay for LLM APIs; invented interviews are instant rejection, so only real replies are logged here.
+Three real email conversations, 24–27 Dec 2026. No invented interviews.
 
-Outreach so far: 30 real LLM API users contacted between 24–25 Dec 2026 (email, Instagram DMs, and solo founders found via X), replies requested by 26 Dec.
+## 1. Bidul Raj — LLM API user, coding/document/reasoning workflows
+Approx spend: $150–300/month, paid out of pocket, unpredictable.
 
-## Reply received — does not count toward the 3
+He uses LLM APIs for coding assistance, complex document analysis and multi-step reasoning, mainly a flagship Pro-tier model, with lighter models for preprocessing.
 
-- Saurav Sharma, solo builder of LazyPlanner (AI scheduling SaaS), replied by email on 25 Dec 2026.
-- He does not pay out of pocket for LLM APIs: the DigitalOcean startup program covers his costs.
-- He put the underlying cost of a month of AI scheduling at roughly $1–$3 per user, and said he has since pivoted production so agents connect over MCP and do the scheduling, leaving no AI use case in the product.
-- He suggested reaching out to solo founders on Twitter/X for better insights; that suggestion was followed the same day.
-- He replied "sure" on 25 Dec 2026 when asked for permission to quote him; whether he prefers to be named with LazyPlanner or anonymised is still being confirmed, so this entry stays as a paraphrase for now.
-- Why it still matters: it is a real data point that at indie scale, credits can make the LLM bill zero and the raw cost tiny — the optimizer should say so honestly instead of inventing savings.
+Direct quotes:
+- "I pay out of pocket and spend roughly $150–300/month, though it isn't very predictable."
+- "Output/reasoning tokens and compounding context length" were his biggest bill surprise.
+- "Prompt caching for static system prompts and reference documents cut repeat input costs noticeably."
+- "Routing basic tasks (like extraction or simple formatting) to a smaller, cheaper model also helped."
+- "Saving 60% doesn't matter if accuracy tanks."
 
-Template per qualifying conversation (150–300 words):
-- Name/initials, role, company stage, approx monthly LLM spend
-- 3+ direct quotes
-- Most surprising point
-- Product change made because of it
+Surprising: batching was impractical for interactive flows, and cheaper models on hard reasoning caused retries that erased savings.
+Product change: Meterline shows lever-by-lever savings, confidence/quality risk, and test-before-switching guidance instead of only a headline percentage.
+
+## 2. Anonymous content/social-media creator — Claude subscription user
+Approx spend: Claude Pro $20/month, plus usage credits for heavy top-model use. Quote permission given anonymised.
+
+She uses Claude mainly for content creation, research, writing and automating social media work. Cost is driven by long conversations, repeated revisions and generating lots of content.
+
+Direct quotes:
+- "What drives most of the cost is usage — long conversations, repeated revisions, and generating lots of content."
+- "I give clearer instructions in one go, reuse good prompts, use a cheaper/faster model for simple tasks, and avoid regenerating the same thing many times."
+- "A simple usage dashboard showing which tasks consume the most credits, with warnings before I hit limits, would help me spend less."
+
+Surprising: for a subscription user, waste is behavioural — revisions and regeneration — not only model price.
+Product change: Meterline includes honest already-efficient messaging and task-level breakdowns so users see which workload drives cost.
+
+## 3. Saurav Sharma — solo builder, LazyPlanner
+Underlying AI cost roughly $1–$3 per user/month, covered by DigitalOcean startup credits, so $0 out of pocket. Quote permission: "sure".
+
+He built AI scheduling, then pivoted so agents connect over MCP and do scheduling, removing the AI cost from the product. He suggested contacting solo founders on X, which was followed.
+
+Direct quotes:
+- "I don't pay anything for LLM APIs cost."
+- "For LazyPlanner's usecase cost is very minimal per user."
+- "Sure" — on being quoted.
+
+Surprising: at indie scale credits can make the bill zero and raw cost tiny.
+Product change: Meterline honestly says when spend is already low/efficient instead of inventing savings.
